@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Daysheets 2026 Keynote</title>
+  <style>
+    :root {
+      --bg: #0b0b0f;
+      --fg: #f5f5f7;
+      --muted: #a1a1aa;
+      --card: #16161d;
+      --border: #2a2a35;
+      --accent: #ffffff;
+      --accent-fg: #0b0b0f;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      background: radial-gradient(1200px 600px at 50% -10%, #23233a 0%, var(--bg) 60%);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      min-height: 100vh;
+    }
+    main { width: 100%; max-width: 640px; text-align: center; }
+    .eyebrow { color: var(--muted); letter-spacing: .14em; text-transform: uppercase; font-size: 13px; margin: 0 0 16px; }
+    h1 { font-size: clamp(34px, 7vw, 60px); line-height: 1.05; margin: 0 0 36px; font-weight: 700; letter-spacing: -0.02em; }
+    .btn {
+      appearance: none; border: 1px solid var(--accent); cursor: pointer;
+      background: var(--accent); color: var(--accent-fg);
+      font: inherit; font-weight: 600; font-size: 17px;
+      padding: 14px 32px; border-radius: 999px;
+      transition: transform .12s ease, opacity .12s ease;
+    }
+    .btn:hover { transform: translateY(-1px); opacity: .92; }
+    .btn.secondary { background: transparent; color: var(--fg); border-color: var(--border); }
+    .btn.secondary:hover { border-color: var(--fg); }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 28px; text-align: left; margin-bottom: 24px;
+    }
+    .card h2 { margin: 0 0 18px; font-size: 24px; }
+    dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 10px 18px; }
+    dt { color: var(--muted); }
+    dd { margin: 0; }
+    .actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .embed { margin-top: 24px; }
+    .embed iframe { width: 100%; max-width: 600px; height: 450px; border: 1px solid #bfcbda88; border-radius: 8px; background: #fff; }
+    .back { background: none; border: 0; color: var(--muted); cursor: pointer; font: inherit; margin-top: 20px; }
+    .back:hover { color: var(--fg); }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main>
+    <!-- Step 1: landing -->
+    <section id="landing">
+      <p class="eyebrow">You're invited</p>
+      <h1>Join us for the Daysheets 2026 Keynote</h1>
+      <button class="btn" id="rsvp">RSVP</button>
+    </section>
+
+    <!-- Step 2: details + calendar choice -->
+    <section id="details" hidden>
+      <div class="card">
+        <h2>Daysheets 2026 Keynote</h2>
+        <dl>
+          <dt>Date</dt><dd>Monday, December 7, 2026</dd>
+          <dt>Time</dt><dd>3:00 – 3:30 PM ET</dd>
+          <dt>Where</dt><dd>Online</dd>
+          <dt>Hosts</dt><dd>Ben Melman &amp; Michael Nyland</dd>
+        </dl>
+      </div>
+
+      <div class="actions">
+        <button class="btn" id="show-download">Download calendar invite</button>
+        <button class="btn secondary" id="show-email">Email me a calendar invite</button>
+      </div>
+
+      <!-- AddEvent download -->
+      <div class="embed" id="download-embed" hidden>
+        <div class="addevent-event-embed" data-event="k38r871y7hx0" data-box-style="1" data-height="auto" data-share="no"></div>
+      </div>
+
+      <!-- Luma email invite (iframe loads on demand) -->
+      <div class="embed" id="email-embed" hidden></div>
+
+      <button class="back" id="back">← Back</button>
+    </section>
+  </main>
+
+  <script type="text/javascript" src="https://cdn.addevent.com/libs/evt/event.embed.v1.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    $('rsvp').onclick = () => { $('landing').hidden = true; $('details').hidden = false; };
+    $('back').onclick = () => {
+      $('details').hidden = true; $('landing').hidden = false;
+      $('download-embed').hidden = true; $('email-embed').hidden = true;
+    };
+
+    $('show-download').onclick = () => {
+      $('email-embed').hidden = true;
+      $('download-embed').hidden = false;
+      $('download-embed').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+
+    $('show-email').onclick = () => {
+      const box = $('email-embed');
+      if (!box.firstChild) {
+        box.innerHTML = '<iframe src="https://luma.com/embed/event/evt-QnKnaV7rDe8ANjx/simple" frameborder="0" allow="fullscreen; payment" aria-hidden="false" tabindex="0"></iframe>';
+      }
+      $('download-embed').hidden = true;
+      box.hidden = false;
+      box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+  </script>
+</body>
+</html>
