@@ -183,7 +183,7 @@
     <div class="cloud big"><svg viewBox="0 0 600 260"><use href="#cloud"/></svg></div>
   </div>
 
-  <!-- Step 1: landing -->
+  <!-- Landing: details + calendar options -->
   <section class="screen" id="landing">
     <svg class="logo" viewBox="0 0 107 24" role="img" aria-label="Daysheets">
       <circle cx="12.5" cy="12" r="12" fill="#1331DD"/>
@@ -205,24 +205,6 @@
       <div><span>Sydney</span><strong>7 AM +1 <small>AEDT</small></strong></div>
     </div>
 
-    <button class="pill" id="rsvp">
-      RSVP
-      <span class="bubble" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="#3478dc" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
-      </span>
-    </button>
-  </section>
-
-  <!-- Step 2: details + calendar choice -->
-  <section class="screen" id="details" hidden>
-    <div class="card">
-      <h2>Daysheets 2026 Keynote</h2>
-      <dl>
-        <dt>Date</dt><dd>Monday, December 7, 2026</dd>
-        <dt>Time</dt><dd>3:00 – 3:30 PM ET</dd>
-      </dl>
-    </div>
-
     <div class="choices">
       <button class="choice" id="show-download">
         Download calendar invite
@@ -233,8 +215,6 @@
         <span class="dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span>
       </button>
     </div>
-
-    <button class="link-btn" id="back">← Back</button>
   </section>
 
   <!-- Full-screen takeover: shows one embed at a time -->
@@ -254,9 +234,6 @@
   <script type="text/javascript" src="https://cdn.addevent.com/libs/evt/event.embed.v1.js"></script>
   <script>
     const $ = (id) => document.getElementById(id);
-
-    $('rsvp').onclick = () => { $('landing').hidden = true; $('details').hidden = false; window.scrollTo(0, 0); };
-    $('back').onclick = () => { $('details').hidden = true; $('landing').hidden = false; window.scrollTo(0, 0); };
 
     function openTakeover(which, title) {
       $('download-embed').hidden = which !== 'download';
