@@ -127,6 +127,25 @@
     .choice.alt .dot { background: var(--white); color: var(--blue); }
     .choice .dot svg { width: 20px; height: 20px; }
 
+    /* Download button expands into a calendar picker */
+    .dl-group { background: var(--white); border-radius: 31px; overflow: hidden; transition: border-radius .2s ease; }
+    .dl-group .choice { border-radius: 999px; }
+    .dl-group.open .choice .dot { transform: rotate(180deg); }
+    .choice .dot { transition: transform .2s ease; }
+    .cal-menu {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      padding: 4px 12px 14px; animation: fade .18s ease;
+    }
+    .cal-menu a {
+      display: flex; align-items: center; justify-content: center;
+      padding: 12px 8px; border-radius: 999px;
+      background: rgba(52, 120, 220, .1); color: var(--blue);
+      font-size: 16px; font-weight: 600; text-decoration: none;
+      transition: background .15s ease;
+    }
+    .cal-menu a:hover { background: rgba(52, 120, 220, .2); }
+    @media (max-width: 480px) { .cal-menu { grid-template-columns: repeat(2, 1fr); } }
+
     .link-btn { background: none; border: 0; color: var(--white); opacity: .8; cursor: pointer; font: inherit; font-size: 16px; }
     .link-btn:hover { opacity: 1; }
 
@@ -149,7 +168,6 @@
     .takeover-back:hover { background: rgba(255,255,255,.25); }
     .takeover-body { flex: 1; overflow: auto; display: flex; justify-content: center; padding: 24px 16px; }
     .takeover-body > div { width: 100%; max-width: 860px; }
-    #download-embed { background: var(--white); border-radius: 16px; overflow: hidden; align-self: flex-start; }
     #email-embed { height: 100%; }
     #email-embed iframe {
       display: block; width: 100%; height: 100%; min-height: 600px;
@@ -206,10 +224,21 @@
     </div>
 
     <div class="choices">
-      <button class="choice" id="show-download">
-        Download calendar invite
-        <span class="dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12"/><path d="M6 10l6 6 6-6"/><path d="M5 20h14"/></svg></span>
-      </button>
+      <div class="dl-group" id="dl-group">
+        <button class="choice" id="show-download" aria-expanded="false" aria-controls="cal-menu">
+          Download calendar invite
+          <span class="dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12"/><path d="M6 10l6 6 6-6"/><path d="M5 20h14"/></svg></span>
+        </button>
+        <!-- Per-calendar links served by AddEvent (event k38r871y7hx0) -->
+        <div class="cal-menu" id="cal-menu" hidden>
+          <a href="https://www.addevent.com/event/k38r871y7hx0+apple" target="_blank" rel="noopener">Apple</a>
+          <a href="https://www.addevent.com/event/k38r871y7hx0+google" target="_blank" rel="noopener">Google</a>
+          <a href="https://www.addevent.com/event/k38r871y7hx0+outlook" target="_blank" rel="noopener">Outlook</a>
+          <a href="https://www.addevent.com/event/k38r871y7hx0+office365" target="_blank" rel="noopener">Office 365</a>
+          <a href="https://www.addevent.com/event/k38r871y7hx0+outlookcom" target="_blank" rel="noopener">Outlook.com</a>
+          <a href="https://www.addevent.com/event/k38r871y7hx0+yahoo" target="_blank" rel="noopener">Yahoo</a>
+        </div>
+      </div>
       <button class="choice alt" id="show-email">
         Email me a calendar invite
         <span class="dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span>
@@ -224,20 +253,14 @@
       <button class="takeover-back" id="takeover-back">← Back</button>
     </div>
     <div class="takeover-body">
-      <div id="download-embed" hidden>
-        <div class="addevent-event-embed" data-event="k38r871y7hx0" data-box-style="1" data-height="auto" data-share="no"></div>
-      </div>
-      <div id="email-embed" hidden></div>
+      <div id="email-embed"></div>
     </div>
   </div>
 
-  <script type="text/javascript" src="https://cdn.addevent.com/libs/evt/event.embed.v1.js"></script>
   <script>
     const $ = (id) => document.getElementById(id);
 
-    function openTakeover(which, title) {
-      $('download-embed').hidden = which !== 'download';
-      $('email-embed').hidden = which !== 'email';
+    function openTakeover(title) {
       $('takeover-title').textContent = title;
       $('takeover').hidden = false;
       document.body.classList.add('locked');
@@ -249,14 +272,20 @@
     $('takeover-back').onclick = closeTakeover;
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeTakeover(); });
 
-    $('show-download').onclick = () => openTakeover('download', 'Download calendar invite');
+    // Download: expand the calendar picker in place
+    $('show-download').onclick = () => {
+      const menu = $('cal-menu');
+      menu.hidden = !menu.hidden;
+      $('show-download').setAttribute('aria-expanded', String(!menu.hidden));
+      $('dl-group').classList.toggle('open', !menu.hidden);
+    };
 
     $('show-email').onclick = () => {
       const box = $('email-embed');
       if (!box.firstChild) {
         box.innerHTML = '<iframe src="https://luma.com/embed/event/evt-QnKnaV7rDe8ANjx/simple" allow="fullscreen; payment" aria-hidden="false" tabindex="0"></iframe>';
       }
-      openTakeover('email', 'Email me a calendar invite');
+      openTakeover('Email me a calendar invite');
     };
   </script>
 </body>
