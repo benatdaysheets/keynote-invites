@@ -115,6 +115,7 @@
       display: flex; align-items: center; justify-content: space-between; gap: 16px;
       width: 100%; padding: 12px 12px 12px 26px; border-radius: 999px;
       border: 2px solid var(--white); background: var(--white); color: var(--blue);
+      text-decoration: none; text-align: left;
       transition: transform .15s ease, background .15s ease;
     }
     .choice.alt { background: var(--glass); color: var(--white); border-color: var(--glass-border); }
@@ -149,31 +150,6 @@
     .link-btn { background: none; border: 0; color: var(--white); opacity: .8; cursor: pointer; font: inherit; font-size: 16px; }
     .link-btn:hover { opacity: 1; }
 
-    /* ---------- Full-screen takeover for the embeds ---------- */
-    .takeover {
-      position: fixed; inset: 0; z-index: 10; background: var(--blue);
-      display: flex; flex-direction: column; animation: fade .18s ease;
-    }
-    @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
-    .takeover-bar {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      padding: 14px 20px; border-bottom: 1px solid rgba(255,255,255,.25); flex: none;
-    }
-    .takeover-title { font-weight: 700; font-size: 17px; }
-    .takeover-back {
-      appearance: none; cursor: pointer; font: inherit; font-weight: 600; font-size: 15px;
-      background: var(--glass); color: var(--white);
-      border: 2px solid var(--glass-border); border-radius: 999px; padding: 8px 18px;
-    }
-    .takeover-back:hover { background: rgba(255,255,255,.25); }
-    .takeover-body { flex: 1; overflow: auto; display: flex; justify-content: center; padding: 24px 16px; }
-    .takeover-body > div { width: 100%; max-width: 860px; }
-    #email-embed { height: 100%; }
-    #email-embed iframe {
-      display: block; width: 100%; height: 100%; min-height: 600px;
-      border: 0; border-radius: 16px; background: var(--white);
-    }
-    body.locked { overflow: hidden; }
     [hidden] { display: none !important; }
 
     @media (prefers-reduced-motion: reduce) {
@@ -224,10 +200,13 @@
     </div>
 
     <div class="choices">
-      <button class="choice alt" id="show-email">
+      <!-- Luma checkout: opens Luma's registration as a popup over this page -->
+      <a class="choice alt" id="show-email"
+         href="https://luma.com/event/evt-QnKnaV7rDe8ANjx"
+         data-luma-action="checkout" data-luma-event-id="evt-QnKnaV7rDe8ANjx">
         Email me a calendar invite
         <span class="dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span>
-      </button>
+      </a>
       <div class="dl-group" id="dl-group">
         <button class="choice" id="show-download" aria-expanded="false" aria-controls="cal-menu">
           Download calendar invite
@@ -246,31 +225,9 @@
     </div>
   </section>
 
-  <!-- Full-screen takeover: shows one embed at a time -->
-  <div class="takeover" id="takeover" hidden>
-    <div class="takeover-bar">
-      <span class="takeover-title" id="takeover-title"></span>
-      <button class="takeover-back" id="takeover-back">← Back</button>
-    </div>
-    <div class="takeover-body">
-      <div id="email-embed"></div>
-    </div>
-  </div>
-
+  <script id="luma-checkout" src="https://embed.lu.ma/checkout-button.js"></script>
   <script>
     const $ = (id) => document.getElementById(id);
-
-    function openTakeover(title) {
-      $('takeover-title').textContent = title;
-      $('takeover').hidden = false;
-      document.body.classList.add('locked');
-    }
-    function closeTakeover() {
-      $('takeover').hidden = true;
-      document.body.classList.remove('locked');
-    }
-    $('takeover-back').onclick = closeTakeover;
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeTakeover(); });
 
     // Download: expand the calendar picker in place
     $('show-download').onclick = () => {
@@ -278,14 +235,6 @@
       menu.hidden = !menu.hidden;
       $('show-download').setAttribute('aria-expanded', String(!menu.hidden));
       $('dl-group').classList.toggle('open', !menu.hidden);
-    };
-
-    $('show-email').onclick = () => {
-      const box = $('email-embed');
-      if (!box.firstChild) {
-        box.innerHTML = '<iframe src="https://luma.com/embed/event/evt-QnKnaV7rDe8ANjx/simple" allow="fullscreen; payment" aria-hidden="false" tabindex="0"></iframe>';
-      }
-      openTakeover('Email me a calendar invite');
     };
   </script>
 </body>
