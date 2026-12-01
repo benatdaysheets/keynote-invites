@@ -48,8 +48,33 @@
     dt { color: var(--muted); }
     dd { margin: 0; }
     .actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
-    .embed { margin-top: 24px; }
-    .embed iframe { width: 100%; max-width: 600px; height: 450px; border: 1px solid #bfcbda88; border-radius: 8px; background: #fff; }
+    /* Full-screen takeover for the embeds */
+    .takeover {
+      position: fixed; inset: 0; z-index: 10;
+      background: var(--bg);
+      display: flex; flex-direction: column;
+      animation: fade .18s ease;
+    }
+    @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+    .takeover-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 20px; border-bottom: 1px solid var(--border); flex: none;
+    }
+    .takeover-title { font-weight: 600; font-size: 16px; }
+    .takeover-back {
+      appearance: none; cursor: pointer; font: inherit; font-weight: 600; font-size: 15px;
+      background: transparent; color: var(--fg);
+      border: 1px solid var(--border); border-radius: 999px; padding: 8px 18px;
+    }
+    .takeover-back:hover { border-color: var(--fg); }
+    .takeover-body { flex: 1; overflow: auto; display: flex; justify-content: center; padding: 24px 16px; }
+    .takeover-body > div { width: 100%; max-width: 860px; }
+    #email-embed iframe {
+      display: block; width: 100%; height: 100%; min-height: 600px;
+      border: 0; border-radius: 12px; background: #fff;
+    }
+    #email-embed { height: 100%; }
+    body.locked { overflow: hidden; }
     .back { background: none; border: 0; color: var(--muted); cursor: pointer; font: inherit; margin-top: 20px; }
     .back:hover { color: var(--fg); }
     [hidden] { display: none !important; }
@@ -81,42 +106,55 @@
         <button class="btn secondary" id="show-email">Email me a calendar invite</button>
       </div>
 
-      <!-- AddEvent download -->
-      <div class="embed" id="download-embed" hidden>
-        <div class="addevent-event-embed" data-event="k38r871y7hx0" data-box-style="1" data-height="auto" data-share="no"></div>
-      </div>
-
-      <!-- Luma email invite (iframe loads on demand) -->
-      <div class="embed" id="email-embed" hidden></div>
-
       <button class="back" id="back">← Back</button>
     </section>
   </main>
+
+  <!-- Full-screen takeover: shows one embed at a time -->
+  <div class="takeover" id="takeover" hidden>
+    <div class="takeover-bar">
+      <span class="takeover-title" id="takeover-title"></span>
+      <button class="takeover-back" id="takeover-back">← Back</button>
+    </div>
+    <div class="takeover-body">
+      <!-- AddEvent download -->
+      <div id="download-embed" hidden>
+        <div class="addevent-event-embed" data-event="k38r871y7hx0" data-box-style="1" data-height="auto" data-share="no"></div>
+      </div>
+      <!-- Luma email invite (iframe loads on demand) -->
+      <div id="email-embed" hidden></div>
+    </div>
+  </div>
 
   <script type="text/javascript" src="https://cdn.addevent.com/libs/evt/event.embed.v1.js"></script>
   <script>
     const $ = (id) => document.getElementById(id);
 
     $('rsvp').onclick = () => { $('landing').hidden = true; $('details').hidden = false; };
-    $('back').onclick = () => {
-      $('details').hidden = true; $('landing').hidden = false;
-      $('download-embed').hidden = true; $('email-embed').hidden = true;
-    };
+    $('back').onclick = () => { $('details').hidden = true; $('landing').hidden = false; };
 
-    $('show-download').onclick = () => {
-      $('email-embed').hidden = true;
-      $('download-embed').hidden = false;
-      $('download-embed').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    };
+    function openTakeover(which, title) {
+      $('download-embed').hidden = which !== 'download';
+      $('email-embed').hidden = which !== 'email';
+      $('takeover-title').textContent = title;
+      $('takeover').hidden = false;
+      document.body.classList.add('locked');
+    }
+    function closeTakeover() {
+      $('takeover').hidden = true;
+      document.body.classList.remove('locked');
+    }
+    $('takeover-back').onclick = closeTakeover;
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeTakeover(); });
+
+    $('show-download').onclick = () => openTakeover('download', 'Download calendar invite');
 
     $('show-email').onclick = () => {
       const box = $('email-embed');
       if (!box.firstChild) {
-        box.innerHTML = '<iframe src="https://luma.com/embed/event/evt-QnKnaV7rDe8ANjx/simple" frameborder="0" allow="fullscreen; payment" aria-hidden="false" tabindex="0"></iframe>';
+        box.innerHTML = '<iframe src="https://luma.com/embed/event/evt-QnKnaV7rDe8ANjx/simple" allow="fullscreen; payment" aria-hidden="false" tabindex="0"></iframe>';
       }
-      $('download-embed').hidden = true;
-      box.hidden = false;
-      box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      openTakeover('email', 'Email me a calendar invite');
     };
   </script>
 </body>
